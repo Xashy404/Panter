@@ -22,7 +22,7 @@ Güncel geliştirme sürümünü Android cihazınıza kurmak için:
 1. GitHub deposunda üst menüdeki **Actions** sekmesini açın.
 2. En son tamamlanan ve yeşil onay işaretine sahip **Build Panter APK** iş akışı çalışmasına tıklayın.
 3. Sayfanın en altındaki **Artifacts** bölümünden `panter-debug-apk` arşivini cihazınıza indirin.
-4. İndirdiğiniz `.zip` dosyasını çıkarın ve içindeki `app-debug.apk` dosyasını açarak kurulumu tamamlayın *(gerekirse tarayıcı veya dosya yöneticiniz için "Bilinmeyen kaynaklardan uygulama yükleme" iznini onaylayın)*.
+4. İndirdiğiniz `panter.apk` dosyasını açarak kurulumu tamamlayın.
 
 ---
 
