@@ -8,4 +8,4 @@ GitHub deposunda **Actions** sekmesinden başarılı **Build Panter APK** çalı
 
 ## İlk kurulumda depolama testi
 
-Uygulamayı açıp **Depolama yazma testini çalıştır** düğmesine dokunun. “Başarılı” sonucu, test dosyasının uygulamanın belgeler alanına yazılıp geri okunduğunu doğrular.
+Uygulamayı açıp **Depolama yazma testini çalıştır** düğmesine dokunun. Test önce `Documents/Panter/panter-storage-test.txt` dosyasını yazıp geri okur. Android izin isteği gösterirse onaylayın. Bu klasöre erişim engellenirse test otomatik olarak uygulama içi `Data` depolamasını dener ve hangi konumun kullanıldığını bildirir; iki yazma da başarısız olursa hataları gösterir.
