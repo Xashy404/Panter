@@ -2,80 +2,471 @@
 <html lang="tr">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#2a251f">
-    <title>Panter</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#1e1a16">
+    <meta name="description" content="Panter — Yazar Çalışma Masası">
+    <title>Panter — Yazar Çalışma Masası</title>
     <style>
       :root {
         color-scheme: dark;
-        font-family: system-ui, sans-serif;
-        background: #2a251f;
-        color: #f5eee4;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #1e1a16;
+        color: #f3ece1;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --bg: #1e1a16;
+        --panel: #28221c;
+        --panel-raised: #332b23;
+        --line: #45392e;
+        --accent: #e2a856;
+        --text: #f3ece1;
+        --muted: #a99a88;
+        --danger: #ed9885;
+      }
+
+      * {
+        box-sizing: border-box;
       }
 
       body {
-        box-sizing: border-box;
-        display: grid;
-        min-height: 100vh;
+        height: 100vh;
+        height: 100dvh;
         margin: 0;
-        padding: 2rem;
-        place-items: center;
+        overflow: hidden;
+        background: var(--bg);
       }
 
-      main {
-        width: min(100%, 32rem);
-      }
-
-      .logo {
-        display: block;
-        height: 6rem;
-        margin-bottom: 1.25rem;
-        object-fit: contain;
-        width: 6rem;
-      }
-
-      h1 {
-        color: #e2ab62;
-        font-size: 2.5rem;
-        margin-bottom: 0.5rem;
-      }
-
-      p {
-        line-height: 1.6;
+      button,
+      input,
+      select,
+      textarea {
+        color: inherit;
+        font: inherit;
       }
 
       button {
-        border: 0;
-        border-radius: 0.6rem;
-        background: #e2ab62;
-        color: #2a251f;
+        border: 1px solid var(--line);
+        border-radius: 0.7rem;
+        background: var(--panel-raised);
         cursor: pointer;
-        font: inherit;
+        min-height: 2.75rem;
+        padding: 0.55rem 0.9rem;
+        transition: border-color 120ms ease, background 120ms ease;
+      }
+
+      button:hover {
+        border-color: var(--accent);
+        background: #3a3026;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        margin: 0 auto;
+        max-width: 62rem;
+        padding: max(0.75rem, env(safe-area-inset-top)) 1.25rem max(0.6rem, env(safe-area-inset-bottom));
+        width: 100%;
+      }
+
+      .topbar,
+      .brand,
+      .top-actions,
+      .note-meta,
+      .toolbar,
+      .toolbar-group {
+        align-items: center;
+        display: flex;
+      }
+
+      .topbar {
+        flex: 0 0 auto;
+        justify-content: space-between;
+        min-height: 3.25rem;
+      }
+
+      .brand {
+        gap: 0.7rem;
+        min-width: 0;
+      }
+
+      .logo {
+        border-radius: 0.65rem;
+        height: 2.5rem;
+        object-fit: cover;
+        width: 2.5rem;
+      }
+
+      .brand-copy {
+        min-width: 0;
+      }
+
+      .brand-name {
+        color: var(--text);
+        font-size: 1.05rem;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+      }
+
+      .brand-caption {
+        color: var(--muted);
+        font-size: 0.72rem;
+        margin-top: 0.15rem;
+      }
+
+      .sr-only {
+        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
+        height: 1px;
+        overflow: hidden;
+        position: absolute;
+        white-space: nowrap;
+        width: 1px;
+      }
+
+      .top-actions {
+        gap: 0.5rem;
+      }
+
+      .quiet-button {
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .primary-button {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: #251b11;
         font-weight: 700;
+      }
+
+      .primary-button:hover {
+        background: #edb866;
+      }
+
+      .note-heading {
+        border-bottom: 1px solid var(--line);
+        flex: 0 0 auto;
         margin-top: 1rem;
-        padding: 0.9rem 1.2rem;
+        padding: 0.5rem 0 0.85rem;
       }
 
-      button:disabled {
-        cursor: wait;
-        opacity: 0.7;
+      .title-input {
+        background: transparent;
+        border: 0;
+        color: var(--text);
+        font-size: clamp(1.35rem, 5vw, 1.8rem);
+        font-weight: 700;
+        outline: 0;
+        padding: 0.25rem 0;
+        width: 100%;
       }
 
-      #result {
-        min-height: 1.5em;
-        overflow-wrap: anywhere;
+      .title-input::placeholder {
+        color: #827568;
+      }
+
+      .note-meta {
+        color: var(--muted);
+        font-size: 0.78rem;
+        gap: 0.55rem;
+        margin-top: 0.35rem;
+      }
+
+      .meta-dot {
+        color: var(--line);
+      }
+
+      .editor-wrap {
+        display: flex;
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 1rem 0 0.7rem;
+      }
+
+      .editor {
+        background: transparent;
+        border: 0;
+        color: var(--text);
+        flex: 1;
+        font-family: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+        font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+        line-height: 1.8;
+        min-height: 0;
+        outline: 0;
+        padding: 0;
+        resize: none;
+        width: 100%;
+      }
+
+      .editor::placeholder {
+        color: #807366;
+      }
+
+      .toolbar {
+        border-top: 1px solid var(--line);
+        flex: 0 0 auto;
+        justify-content: space-between;
+        min-height: 3.65rem;
+        padding-top: 0.55rem;
+      }
+
+      .toolbar-group {
+        gap: 0.55rem;
+        min-width: 0;
+      }
+
+      .format-select {
+        appearance: none;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.65rem;
+        min-height: 2.5rem;
+        padding: 0.4rem 1.8rem 0.4rem 0.7rem;
+      }
+
+      .save-status {
+        color: var(--muted);
+        font-size: 0.75rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .save-status[data-state="error"] {
+        color: var(--danger);
+      }
+
+      .save-status[data-state="saved"] {
+        color: #b6d4a0;
+      }
+
+      .drawer-backdrop {
+        background: #0009;
+        border: 0;
+        border-radius: 0;
+        inset: 0;
+        min-height: 0;
+        padding: 0;
+        position: fixed;
+        width: 100%;
+        z-index: 4;
+      }
+
+      .drawer {
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+        left: 0;
+        max-width: min(22rem, 88vw);
+        padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+        position: fixed;
+        top: 0;
+        transform: translateX(-105%);
+        transition: transform 180ms ease;
+        width: 22rem;
+        z-index: 5;
+      }
+
+      .drawer[data-open="true"] {
+        transform: translateX(0);
+      }
+
+      .drawer-header {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+
+      .drawer-header h2 {
+        font-size: 1.15rem;
+        margin: 0;
+      }
+
+      .notes-list {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.45rem;
+        overflow-y: auto;
+      }
+
+      .note-item {
+        background: transparent;
+        min-height: 3.4rem;
+        text-align: left;
+        width: 100%;
+      }
+
+      .note-item[aria-current="true"] {
+        background: #463827;
+        border-color: var(--accent);
+      }
+
+      .note-item-title {
+        display: block;
+        font-weight: 650;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .note-item-meta,
+      .empty-notes {
+        color: var(--muted);
+        display: block;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+      }
+
+      .storage-info {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.75rem;
+        line-height: 1.5;
+        margin-top: 0.8rem;
+        padding-top: 0.8rem;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 440px) {
+        .app-shell {
+          padding-left: 0.9rem;
+          padding-right: 0.9rem;
+        }
+
+        .brand-caption {
+          display: none;
+        }
+
+        .top-actions {
+          gap: 0.35rem;
+        }
+
+        .top-actions button {
+          font-size: 0.84rem;
+          min-height: 2.55rem;
+          padding: 0.4rem 0.6rem;
+        }
+
+        .toolbar {
+          gap: 0.35rem;
+        }
+
+        .save-status {
+          max-width: 8.5rem;
+        }
+      }
+
+      @media (max-height: 520px) {
+        .app-shell {
+          padding-bottom: 0.25rem;
+          padding-top: 0.25rem;
+        }
+
+        .topbar {
+          min-height: 2.6rem;
+        }
+
+        .logo {
+          height: 2rem;
+          width: 2rem;
+        }
+
+        .note-heading {
+          margin-top: 0.25rem;
+          padding-bottom: 0.4rem;
+        }
+
+        .note-meta {
+          margin-top: 0;
+        }
+
+        .editor-wrap {
+          padding-top: 0.5rem;
+        }
+
+        .toolbar {
+          min-height: 3rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     </style>
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <main>
-      <img class="logo" src="./icon.png" alt="Panter logosu">
-      <h1>Panter</h1>
-      <p>Yazar çalışma masası</p>
-      <p>Kurulumdan sonra uygulama depolamasına yazma ve okuma testini çalıştırın.</p>
-      <button id="storage-test" type="button">Depolama yazma testini çalıştır</button>
-      <p id="result" role="status" aria-live="polite"></p>
-    </main>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="logo" src="./icon.png" alt="Panter logosu">
+          <div class="brand-copy">
+            <div class="brand-name">Panter</div>
+            <div class="brand-caption">Yazar Çalışma Masası</div>
+          </div>
+        </div>
+        <nav class="top-actions" aria-label="Not işlemleri">
+          <button class="quiet-button" id="open-drawer" type="button" aria-controls="notes-drawer" aria-expanded="false" disabled>Notlarım</button>
+          <button class="primary-button" id="new-note" type="button" disabled>+ Yeni Not</button>
+        </nav>
+      </header>
+
+      <section class="note-heading" aria-label="Aktif not">
+        <input class="title-input" id="note-title" type="text" maxlength="120" placeholder="Not başlığı" aria-label="Not başlığı" disabled>
+        <div class="note-meta">
+          <span id="word-count">0 kelime</span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span id="character-count">0 karakter</span>
+        </div>
+      </section>
+
+      <main class="editor-wrap">
+        <textarea class="editor" id="note-body" aria-label="Not metni" placeholder="Aklınızdan geçenleri yazın…" disabled></textarea>
+      </main>
+
+      <footer class="toolbar" aria-label="Yazma araçları">
+        <div class="toolbar-group">
+          <label class="sr-only" for="note-format">Dosya biçimi</label>
+          <select class="format-select" id="note-format" aria-label="Dosya biçimi" disabled>
+            <option value="md">Markdown (.md)</option>
+            <option value="txt">Düz metin (.txt)</option>
+          </select>
+          <span class="save-status" id="save-status" role="status" aria-live="polite">Notlar hazırlanıyor…</span>
+        </div>
+        <button class="primary-button" id="save-note" type="button" disabled>Kaydet</button>
+      </footer>
+    </div>
+
+    <button class="drawer-backdrop" id="drawer-backdrop" type="button" aria-label="Notlar çekmecesini kapat" hidden></button>
+    <aside class="drawer" id="notes-drawer" aria-label="Notlarım" aria-hidden="true" data-open="false">
+      <div class="drawer-header">
+        <h2>Notlarım</h2>
+        <button class="quiet-button" id="close-drawer" type="button" aria-label="Çekmeceyi kapat">Kapat</button>
+      </div>
+      <div class="notes-list" id="notes-list"></div>
+      <div class="storage-info" id="storage-info">Depolama konumu kontrol ediliyor…</div>
+    </aside>
   </body>
 </html>

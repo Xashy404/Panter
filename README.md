@@ -1,11 +1,11 @@
-# Panter
+# Panter — Yazar Çalışma Masası
 
-Panter, yazarlar için bir mobil çalışma masasıdır. İlk sürüm, Android uygulama depolamasına yazma/okuma testini içerir.
+Panter, dikkatinizi dağıtmadan yazıp notlarınızı Markdown (`.md`) veya düz metin (`.txt`) olarak saklamanız için bir mobil çalışma masasıdır. Notlar otomatik kaydedilir; **Kaydet** düğmesiyle istediğiniz an da kaydedebilirsiniz.
 
 ## Debug APK indirme
 
 GitHub deposunda **Actions** sekmesinden başarılı **Build Panter APK** çalışmasını açın. **Artifacts** bölümündeki `panter-debug-apk` dosyasını indirin, ZIP'ten APK'yı çıkarın ve Android cihazınıza yükleyin.
 
-## İlk kurulumda depolama testi
+## Notlar ve depolama
 
-Uygulamayı açıp **Depolama yazma testini çalıştır** düğmesine dokunun. Test önce `Documents/Panter/panter-storage-test.txt` dosyasını yazıp geri okur. Android izin isteği gösterirse onaylayın. Bu klasöre erişim engellenirse test otomatik olarak uygulama içi `Data` depolamasını dener ve hangi konumun kullanıldığını bildirir; iki yazma da başarısız olursa hataları gösterir.
+Uygulama açıldığında doğrudan editör görünür. **Yeni Not** yeni bir not başlatır; **Notlarım** kayıtlı notları açar. Notlar önce `Documents/Panter` içine UTF-8 olarak yazılır. Android veya cihaz kısıtlaması bu konumu engellerse uygulama sessizce kendi `Data/Panter` alanına geçer. Drawer içindeki depolama bilgisi kullanılan konumu gösterir.
