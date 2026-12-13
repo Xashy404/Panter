@@ -1,0 +1,45 @@
+/* ▌PIP-BOY 3000 — Fallout terminal görünümü ▐ */
+
+html body, html body[class]{
+  --bg:#120d04; --bg2:#1a1306; --panel:#211808;
+  --fg:#ffd27d; --accent:#ffb000; --muted:#9c6e18;
+  --line:rgba(255,176,0,.32); --hi:rgba(255,176,0,.15); --danger:#ff5c38;
+  --font:"Courier New",ui-monospace,Menlo,monospace;
+  --ui:"Courier New",ui-monospace,Menlo,monospace;
+}
+
+body::before{
+  content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:
+    repeating-linear-gradient(to bottom,rgba(0,0,0,.22) 0,rgba(0,0,0,.22) 1px,transparent 1px,transparent 4px),
+    radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.6) 100%);
+}
+
+#ed,.md,#peek .pb{text-shadow:0 0 6px rgba(255,176,0,.4)}
+#ed{caret-color:var(--accent)}
+#ed::selection{background:var(--accent);color:#120d04;text-shadow:none}
+
+.btn,.seg button,.act,.chip,.cat,.row,.hit,.ib,#sheet,#pal,#dlg,#wl,#wl button,#toast,
+#findbar input,#findbar button.s,.fld input,.fld textarea,.fld select,.srch,#dlg input,#tools button,#palQ{border-radius:2px!important}
+#sheet,#pal,#dlg,#side{border:2px solid var(--accent);box-shadow:0 0 24px rgba(255,176,0,.16)!important}
+.btn.main{background:var(--accent);color:#120d04;font-weight:700}
+
+#top{border-bottom:2px solid var(--accent);background:linear-gradient(180deg,#1f1707,var(--bg))}
+.title b{text-transform:uppercase;letter-spacing:.14em}
+.title b::before{content:"[ ";color:var(--muted)}
+.title b::after{content:" ]";color:var(--muted)}
+
+#tools{border-top:2px solid var(--accent);gap:4px}
+#tools button{border:1px solid var(--line);color:var(--accent)}
+#stat{border-top:1px solid var(--line);text-transform:uppercase;letter-spacing:.08em;font-size:.7rem}
+#stat span:not(#sSave)::before{content:"◆ ";color:var(--accent)}
+
+#side{border-right:2px solid var(--accent)}
+.sh h1{text-transform:uppercase;letter-spacing:.22em}
+.sh h1::before{content:"ROBCO // ";font-size:.7rem;color:var(--muted);letter-spacing:.05em}
+.tabs button.on{outline:1px solid var(--accent);background:var(--hi)}
+.row.cur{outline:1px solid var(--accent)}
+
+.md h1,.md h2{text-align:left;border-bottom:1px solid var(--line);padding-bottom:.2em;text-transform:uppercase;letter-spacing:.08em}
+.md blockquote{border-left:3px solid var(--accent);background:var(--hi)}
+.md hr::before{content:"☢  ✦  ☢";letter-spacing:.3em}

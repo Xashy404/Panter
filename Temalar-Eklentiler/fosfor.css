@@ -1,0 +1,67 @@
+/* ▌FOSFOR — eski CRT terminal görünümü ▐ */
+
+/* 1) Renk ve yazı tipi: tema ne olursa olsun yeşil fosfor */
+html body, html body[class]{
+  --bg:#050d08; --bg2:#08150d; --panel:#0a1c11;
+  --fg:#a6ffbd; --accent:#3dff80; --muted:#3f9560;
+  --line:rgba(61,255,128,.28); --hi:rgba(61,255,128,.14); --danger:#ff6b5e;
+  --font:"Courier New",ui-monospace,Menlo,monospace;
+  --ui:"Courier New",ui-monospace,Menlo,monospace;
+}
+
+/* 2) Tarama çizgileri ve ekran kenar kararması */
+body::before{
+  content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:
+    repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0,rgba(0,0,0,.28) 1px,transparent 1px,transparent 3px),
+    radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);
+}
+#app{animation:acilis .9s steps(6) both}
+@keyframes acilis{0%{filter:brightness(2.4) blur(2px);opacity:.2}40%{filter:brightness(.6)}100%{filter:none;opacity:1}}
+
+/* 3) Metin: ışıyan harfler, blok imleç */
+#ed,.md,#peek .pb{text-shadow:0 0 5px rgba(61,255,128,.55)}
+#ed{caret-color:var(--accent);caret-shape:block}
+#ed::selection{background:var(--accent);color:#031008;text-shadow:none}
+#ed::placeholder{color:var(--muted)}
+
+/* 4) Her şey köşeli */
+.btn,.seg button,.act,.chip,.cat,.row,.hit,.ib,#sheet,#pal,#dlg,#wl,#wl button,#toast,
+#findbar input,#findbar button.s,.fld input,.fld textarea,.fld select,.srch,#dlg input,#tools button,#palQ{border-radius:0!important}
+#sheet,#pal,#dlg,#side{border-color:var(--accent);box-shadow:0 0 22px rgba(61,255,128,.18)!important}
+.btn.main{background:var(--accent);color:#031008;text-shadow:none}
+.sw{border-radius:0!important}
+
+/* 5) Üst çubuk: komut satırı havası */
+.title b{text-transform:uppercase;letter-spacing:.14em;font-weight:400}
+.title b::before{content:"> ";color:var(--muted)}
+.title b::after{content:"█";margin-left:3px;animation:yan 1s steps(2) infinite}
+@keyframes yan{50%{opacity:0}}
+.title i{font-size:.68rem}
+#top{border-bottom:1px solid var(--accent)}
+
+/* 6) Araç ve durum çubukları */
+#tools{border-top:1px solid var(--accent);gap:4px}
+#tools button{border:1px solid var(--line);color:var(--accent)}
+#stat{text-transform:uppercase;letter-spacing:.08em;font-size:.68rem}
+#stat span:not(#sSave)::before{content:"[";color:var(--muted)}
+#stat span:not(#sSave)::after{content:"]";color:var(--muted)}
+#sSel:empty{display:none}
+
+/* 7) Yan panel */
+#side{border-right:1px solid var(--accent)}
+.sh h1{letter-spacing:.3em;text-transform:uppercase}
+.sh h1::before{content:"C:\\> ";color:var(--muted);letter-spacing:0}
+.tabs button.on{background:transparent;outline:1px solid var(--accent)}
+.row.cur{background:var(--hi);outline:1px solid var(--accent)}
+.row .nm::before{content:"›";color:var(--muted)}
+.kids{border-left:1px dashed var(--line)}
+
+/* 8) Önizleme: markdown işaretleri görünür kalır */
+.md h1,.md h2,.md h3{text-align:left;letter-spacing:.04em;text-transform:none}
+.md h1::before{content:"# "}.md h2::before{content:"## "}.md h3::before{content:"### "}
+.md h1::after{content:none}
+.md blockquote{background:none;border-left:2px dashed var(--accent);font-style:normal}
+.md hr::before{content:"════════ ◆ ════════";letter-spacing:.1em;opacity:.8}
+.md a{border-bottom:1px solid var(--accent)}
+.md code,.md pre{background:var(--hi);border:1px solid var(--line)}

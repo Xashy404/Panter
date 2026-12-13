@@ -1,0 +1,62 @@
+/* ▌KOMPLE DÖNÜŞÜM — Kadim Mor & Parlak Altın ▐ */
+
+html body, html body[class]{
+  --bg:#0d0914; --bg2:#150f21; --panel:#1d152e;
+  --fg:#f6efe6; --accent:#ffbe55; --muted:#9a8bb0;
+  --line:rgba(255,190,85,.28); --hi:rgba(255,190,85,.16); --danger:#ff6b7a;
+  --font:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --ui:system-ui,-apple-system,Roboto,sans-serif;
+  --parlaklik:1.08;
+  --isima:0 0 10px rgba(255,190,85,.35);
+}
+
+html, body{
+  background:radial-gradient(circle at 50% 0%,#1f1433 0%,var(--bg) 68%)!important;
+  color:var(--fg)!important;
+  filter:brightness(var(--parlaklik));
+}
+#edwrap{
+  background:linear-gradient(180deg,rgba(255,190,85,.03),transparent 35%,rgba(0,0,0,.28));
+}
+
+#ed, #prev, #peek .pb{
+  font-family:var(--font)!important;
+  color:var(--fg)!important;
+  text-shadow:0 0 1px rgba(255,245,230,.25);
+}
+#ed{caret-color:var(--accent)!important}
+#ed::selection{background:var(--accent)!important;color:#0d0914!important;text-shadow:none!important}
+#ed::placeholder{color:var(--muted)!important;font-style:italic;opacity:.85}
+
+.md h1{
+  color:var(--accent)!important;
+  letter-spacing:.1em;
+  text-shadow:var(--isima);
+  border-bottom:1px solid var(--line);
+  padding-bottom:.3em;
+}
+.md h2, .md h3{
+  color:#ffd68a!important;
+  font-style:italic;
+  text-shadow:0 0 8px rgba(255,190,85,.2);
+}
+.md strong{color:#fff6e5!important;font-weight:700;text-shadow:0 0 6px rgba(255,246,229,.28)}
+.md em{color:#e8c8ff!important;font-style:italic}
+.md blockquote{
+  background:linear-gradient(90deg,rgba(255,190,85,.14),rgba(255,190,85,.02))!important;
+  border-left:3px solid var(--accent)!important;
+  border-radius:0 10px 10px 0;
+  padding:.35em .9em!important;
+  color:#fff2dc!important;
+}
+.md mark{background:rgba(255,190,85,.28)!important;color:#fff8eb!important;text-shadow:0 0 8px rgba(255,190,85,.45)}
+.md code{background:rgba(255,255,255,.08)!important;color:#ffd68a!important}
+.md hr::before{content:"✦  ❖  ✦"!important;color:var(--accent)!important;text-shadow:var(--isima);opacity:1!important}
+
+#top, #tools, #stat{background:rgba(15,10,24,.92)!important;border-color:var(--line)!important}
+#side{background:var(--bg2)!important;border-right-color:var(--line)!important}
+.title b{color:var(--accent)!important;text-shadow:0 0 10px rgba(255,190,85,.25)}
+#stat span.ok{color:var(--accent)!important;text-shadow:0 0 8px rgba(255,190,85,.35)}
+
+#sheet, #pal, #dlg{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 18px 48px rgba(0,0,0,.7)!important}
+.btn.main{background:var(--accent)!important;color:#0d0914!important;font-weight:700;box-shadow:0 0 16px rgba(255,190,85,.25)}

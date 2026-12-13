@@ -1,0 +1,36 @@
+/* ▌KARA DEDEKTİF — Noir / vaka dosyası görünümü ▐ */
+
+html body, html body[class]{
+  --bg:#141312; --bg2:#1c1a18; --panel:#24211e;
+  --fg:#d6cfc2; --accent:#cfa14a; --muted:#7d7467;
+  --line:rgba(207,161,74,.22); --hi:rgba(207,161,74,.13); --danger:#cf5c4c;
+  --font:"Courier New",ui-monospace,Menlo,monospace;
+  --ui:system-ui,Roboto,sans-serif;
+}
+
+body::before{
+  content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 56%,rgba(0,0,0,.62) 100%);
+}
+
+#ed::selection{background:var(--accent);color:#141312}
+
+.btn,.seg button,.cat,#sheet,#pal,#dlg,#findbar input,#findbar button.s,
+.fld input,.fld textarea,.fld select,.srch,#tools button{border-radius:3px!important}
+#sheet,#pal,#dlg,#side{border:1px solid var(--line);box-shadow:0 14px 38px rgba(0,0,0,.6)!important}
+.btn.main{background:var(--accent);color:#141312;font-weight:700}
+
+#top{border-bottom:1px solid var(--line)}
+.title b{text-transform:uppercase;letter-spacing:.12em;font-size:.88rem}
+.title b::before{content:"DOSYA // ";color:var(--muted);font-size:.75rem}
+
+#tools{border-top:1px solid var(--line)}
+#stat{border-top:1px solid var(--line);text-transform:uppercase;font-size:.68rem;letter-spacing:.07em}
+
+#side{border-right:1px solid var(--line)}
+.sh h1{letter-spacing:.2em;text-transform:uppercase;font-size:1.05rem}
+.row.cur{outline:1px solid var(--accent)}
+
+.md h1,.md h2{text-align:left;border-bottom:1px dashed var(--line);padding-bottom:.2em}
+.md blockquote{border-left:3px solid var(--accent);background:var(--hi);font-style:italic}
+.md hr::before{content:"[ · · · ]";letter-spacing:.25em;color:var(--accent)}

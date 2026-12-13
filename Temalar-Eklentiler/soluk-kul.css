@@ -1,0 +1,35 @@
+/* ▌SOLUK KÜL — Dark Souls / Berserk karanlık fantezi görünümü ▐ */
+
+html body, html body[class]{
+  --bg:#0b0909; --bg2:#131010; --panel:#1a1515;
+  --fg:#cfc6be; --accent:#e06d3b; --muted:#786c66;
+  --line:rgba(224,109,59,.22); --hi:rgba(224,109,59,.12); --danger:#d94848;
+  --font:Georgia,"Times New Roman",serif;
+  --ui:system-ui,Roboto,sans-serif;
+}
+
+body::before{
+  content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.72) 100%);
+}
+#app{animation:kor .7s ease-out both}
+@keyframes kor{from{opacity:.15;filter:brightness(.5)}to{opacity:1;filter:none}}
+
+#ed::selection{background:var(--accent);color:#0b0909}
+.md h1{text-shadow:0 0 22px rgba(224,109,59,.35)}
+
+#sheet,#pal,#dlg,#side{border:1px solid var(--line);box-shadow:0 16px 48px rgba(0,0,0,.8)!important}
+.btn.main{background:var(--accent);color:#0b0909;font-weight:600}
+
+#top{border-bottom:1px solid var(--line)}
+.title b{letter-spacing:.14em;font-weight:400;text-transform:uppercase;font-size:.88rem}
+
+#tools{border-top:1px solid var(--line)}
+#stat{border-top:1px solid var(--line);letter-spacing:.05em}
+
+.sh h1{letter-spacing:.26em;text-transform:uppercase;font-size:1.1rem}
+.row.cur{background:linear-gradient(90deg,var(--hi),transparent);border-left:2px solid var(--accent)}
+
+.md h1{letter-spacing:.12em;font-weight:400}
+.md blockquote{border-left:2px solid var(--accent);background:linear-gradient(90deg,rgba(224,109,59,.1),transparent);font-style:italic}
+.md hr::before{content:"†  ✦  †";letter-spacing:.35em;color:var(--accent)}

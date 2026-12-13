@@ -1,0 +1,20 @@
+/* ▌BUTTONDOWN — Sade akademik / Pandoc defter görünümü ▐ */
+
+html body, html body[class]{
+  --bg:#23201c; --bg2:#2b2722; --panel:#322d27;
+  --fg:#e6dfd3; --accent:#c89b54; --muted:#948a7a;
+  --line:rgba(230,223,211,.22); --hi:rgba(200,155,84,.15); --danger:#d46a5e;
+  --font:Georgia,"Noto Serif","Times New Roman",serif;
+  --ui:"Helvetica Neue",Helvetica,"Liberation Sans",system-ui,sans-serif;
+}
+
+#ed, .md, #peek .pb{font-family:var(--font)}
+.md h1, .md h2, .md h3, .md h4, .md h5, .md h6{font-family:var(--ui);letter-spacing:.02em}
+.md h1{text-align:left;border-bottom:1px solid var(--line);padding-bottom:.25em}
+.md blockquote{font-style:italic;border-left:2px solid var(--accent);background:var(--hi)}
+
+.md code, .md pre{background:var(--bg2)!important;border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word}
+.md p > code, .md li > code{padding:1px 5px;border-radius:4px}
+
+.md hr::before{content:"───  ✦  ───";letter-spacing:.2em;color:var(--muted)}
+.md a{border-bottom:1px solid var(--accent)}

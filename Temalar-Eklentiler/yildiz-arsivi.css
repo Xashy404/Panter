@@ -1,0 +1,38 @@
+/* ▌YILDIZ ARŞİVİ — Uzay keşfi / bilimkurgu konsol görünümü ▐ */
+
+html body, html body[class]{
+  --bg:#090d16; --bg2:#0e1524; --panel:#141e33;
+  --fg:#dce6f5; --accent:#6cb4ee; --muted:#6b7d99;
+  --line:rgba(108,180,238,.22); --hi:rgba(108,180,238,.14); --danger:#f26d6d;
+  --font:system-ui,-apple-system,Roboto,sans-serif;
+  --ui:system-ui,-apple-system,Roboto,sans-serif;
+}
+
+body::before{
+  content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:radial-gradient(circle at 50% 20%,rgba(108,180,238,.05),transparent 55%),
+             radial-gradient(ellipse at center,transparent 62%,rgba(2,4,10,.65) 100%);
+}
+
+#ed::selection{background:var(--accent);color:#090d16}
+
+.btn,.seg button,.cat,#sheet,#pal,#dlg,#findbar input,#findbar button.s,
+.fld input,.fld textarea,.fld select,.srch,#tools button{border-radius:6px!important}
+#sheet,#pal,#dlg,#side{border:1px solid var(--line);box-shadow:0 16px 44px rgba(0,0,0,.65)!important}
+.btn.main{background:var(--accent);color:#090d16;font-weight:600}
+
+#top{border-bottom:1px solid var(--line)}
+.title b{letter-spacing:.12em;text-transform:uppercase;font-size:.88rem;color:var(--accent)}
+
+#tools{border-top:1px solid var(--line)}
+#stat{border-top:1px solid var(--line);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#stat span:not(#sSave)::before{content:"◈ ";color:var(--accent);font-size:.65rem}
+
+#side{border-right:1px solid var(--line)}
+.sh h1{letter-spacing:.24em;text-transform:uppercase;font-size:1.05rem}
+.tabs button.on{background:var(--hi);border:1px solid var(--line)}
+.row.cur{background:var(--hi);border-right:3px solid var(--accent)}
+
+.md h1{text-align:left;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:.25em}
+.md blockquote{border-left:3px solid var(--accent);background:var(--hi)}
+.md hr::before{content:"✦  ✧  ✦";letter-spacing:.35em}
