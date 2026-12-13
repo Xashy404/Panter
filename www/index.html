@@ -129,6 +129,7 @@ body.focus #unfocus{display:grid}
 #palL button{display:flex;width:100%;justify-content:space-between;gap:10px;padding:12px 18px;text-align:left}
 #palL button.sel,#palL button:active{background:var(--hi)}
 #palL button small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+#palL button:disabled{opacity:.42;cursor:default}
 #dlg{left:50%;top:22dvh;transform:translateX(-50%);width:min(92vw,420px);border-radius:18px;padding:18px;z-index:70;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 #dlg h3{margin:0 0 12px;font-size:1rem;font-weight:500;color:var(--accent)}
 #dlg input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none;margin-bottom:14px}
@@ -932,6 +933,49 @@ async function doMove(from, to) {
 function download(name, blob) {
   const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
+async function downloadCurrent() {
+  if (!cur || !W.files.has(cur)) return toast('Önce bir dosya açın');
+  download(baseName(cur), new Blob([W.files.get(cur).text], { type: 'text/plain;charset=utf-8' }));
+}
+async function renameCurrent() {
+  if (!cur) return toast('Önce bir dosya açın');
+  const path = cur, name = await askText('Yeni ad', baseName(path));
+  if (!name || !clean(name) || clean(name) === baseName(path)) return;
+  await doMove(path, join(dirName(path), clean(name)));
+}
+function moveCurrent() {
+  if (!cur) return toast('Önce bir dosya açın');
+  const path = cur;
+  pickDir(directory => doMove(path, join(directory, baseName(path))));
+}
+async function deleteCurrent() {
+  if (!cur) return toast('Önce bir dosya açın');
+  const path = cur;
+  if (!confirm('“' + baseName(path) + '” silinsin mi?')) return;
+  await saveNow();
+  if (cur === path) closeFile();
+  await fsRemove(path);
+  renderSide();
+}
+function changeTheme() {
+  const themes = ['amber', 'gece', 'kagit', 'siyah'];
+  const labels = { amber: 'Kandil', gece: 'Gece', kagit: 'Kâğıt', siyah: 'Siyah' };
+  CFG.tema = themes[(themes.indexOf(CFG.tema) + 1) % themes.length];
+  applyCfg(); saveCfg(); toast('Tema: ' + labels[CFG.tema]);
+}
+function newCategorizedEntry() {
+  if (!CFG.kategoriler.length) {
+    toast('Önce bir kategori oluşturun');
+    editCat();
+    return;
+  }
+  sheet('Yeni kayıt (kategoriden)', bd => CFG.kategoriler.forEach(category => {
+    bd.append(h('button', { class: 'act', onclick: () => {
+      closeSheet();
+      afterClose(() => newEntry(category));
+    } }, category.simge + ' ' + category.ad));
+  }));
+}
 $('#newFileBtn').onclick = () => newFile(''); $('#emptyNew').onclick = () => newFile('');
 $('#newDirBtn').onclick = () => newDir('');
 $('#titleBtn').onclick = async () => { if (!cur) return; const n = await askText('Dosya adı', baseName(cur)); if (n && clean(n) && clean(n) !== baseName(cur)) await doMove(cur, join(dirName(cur), clean(n))); };
@@ -962,11 +1006,35 @@ function commands() {
     ['Taslak (başlıklar ve sahneler)', showOutline], ['Anlık kopya al / geri yükle', () => showSnaps()],
     ['Çalışma alanında ara', () => { tab = 'find'; if (isWide()) CFG.yanGizli = false, applyCfg(); else openDrawer(); renderSide(); setTimeout(() => $('#sq') && $('#sq').focus(), 80); }],
     ['Kategoriler', () => { tab = 'cats'; if (isWide()) CFG.yanGizli = false, applyCfg(); else openDrawer(); renderSide(); }],
+    ['Yeni klasör', () => newDir('')],
+    ['Tüm çalışma alanını .zip olarak indir', exportZip],
+    ['İçe aktar (.md / .txt / .zip)', () => $('#importIn').click()],
+    ['Bölümleri tek dosyada birleştir', exportJoined],
+    ['Dosyayı indir', downloadCurrent],
+    ['Dosyayı yeniden adlandır', renameCurrent],
+    ['Dosyayı taşı', moveCurrent],
+    ['Dosyayı sil', deleteCurrent],
+    ['Yan paneli aç/kapat', () => $('#menuBtn').click()],
+    ['Tema değiştir', changeTheme],
+    ['Yeni kategori', () => editCat()],
+    ['Yeni kayıt (kategoriden)', newCategorizedEntry],
     ['Özel CSS', showCss], ['Eklentiler', showPlugins], ['Ayarlar', showSettings],
     ['Kaydet', async () => { await saveNow(); toast('Kaydedildi'); }]
   ].map(([ad, fn]) => ({ ad, fn, tip: 'komut' }));
-  return c.concat(PL.cmds.map(x => ({ ad: x.ad, fn: () => safe(x.plugin, x.fn), tip: x.plugin })));
+  return c.concat(
+    PL.cmds.map(x => ({ ad: x.ad, fn: () => safe(x.plugin, x.fn), tip: x.plugin })),
+    PLANNED_COMMANDS.map(ad => ({ ad, tip: 'Planlandı', disabled: true }))
+  );
 }
+const PLANNED_COMMANDS = [
+  'EPUB olarak dışa aktar', 'Geri bağlantıları göster', 'Etiketleri göster', 'Etikete göre filtrele',
+  'CSS/tema oluşturucuyu aç', 'Hazır tema ekle', 'Kelime hedefini belirle', 'Yazma zamanlayıcısını başlat',
+  'Şablondan yeni dosya', 'Metin genişletmeyi yönet', 'Durum panosunu aç', 'Bölüm durumunu değiştir',
+  'Bölümleri yeniden sırala', 'Gizli yorum ekle (%%…%%)', 'TODO listesini göster', 'Hızlı fikir ekle',
+  'İsim vurgulamayı aç/kapat', 'Bağlantı grafiğini aç', 'Zaman çizelgesini aç', 'Yazım analizi çalıştır',
+  'Eklenti galerisini aç', 'Makro kaydet / çalıştır', 'Eklentileri paket olarak dışa aktar',
+  'Yedek al (haftalık hatırlatma ayarı)', 'Ekranı açık tut aç/kapat'
+];
 function palette(mode = 'cmd') {
   const el = $('#pal'), inp = $('#palQ'), list = $('#palL'); closeDrawerIfNarrow();
   inp.value = ''; inp.placeholder = mode === 'cmd' ? 'Komut ya da dosya ara…' : mode === 'peek' ? 'Hızlı bakış için not seç…' : 'Dosya ara…';
@@ -974,18 +1042,33 @@ function palette(mode = 'cmd') {
   const files = () => [...W.files.keys()].filter(p => !hidden(p) && /^(md|txt|markdown)$/.test(extOf(p)));
   const render = () => {
     const q = tr(inp.value.trim()).split(/\s+/).filter(Boolean), ok = s => q.every(w => tr(s).includes(w)); items = [];
-    if (mode === 'cmd') commands().filter(c => ok(c.ad)).forEach(c => items.push({ t: c.ad, s: c.tip, run: c.fn }));
+    if (mode === 'cmd') commands().filter(c => ok(c.ad)).forEach(c => items.push({ t: c.ad, s: c.tip, run: c.fn, disabled: c.disabled }));
     const fl = files().filter(p => ok(p));
     if (!q.length) { const rec = CFG.son.filter(p => W.files.has(p)); fl.sort((a, b) => (rec.indexOf(a) < 0 ? 99 : rec.indexOf(a)) - (rec.indexOf(b) < 0 ? 99 : rec.indexOf(b))); }
     fl.slice(0, 40).forEach(p => items.push({ t: stem(p), s: dirName(p), run: () => mode === 'peek' ? peekOpen(p) : openFile(p) }));
-    sel = 0; list.innerHTML = ''; items.slice(0, 60).forEach((it, i) => list.append(h('button', { class: i === 0 ? 'sel' : '', onclick: () => go(it) }, it.t, h('small', {}, it.s || ''))));
+    const visible = items.slice(0, 60);
+    const selectable = visible.map((item, index) => item.disabled ? -1 : index).filter(index => index >= 0);
+    sel = selectable[0] ?? -1;
+    list.innerHTML = ''; visible.forEach((it, i) => list.append(h('button', {
+      class: i === sel ? 'sel' : '', disabled: !!it.disabled,
+      title: it.disabled ? 'Bu komut henüz kullanıma hazır değil.' : '',
+      onclick: () => go(it)
+    }, it.t, h('small', {}, it.s || ''))));
   };
-  const go = it => { ovClose(); setTimeout(it.run, 100); };
+  const go = it => { if (it.disabled) return; ovClose(); setTimeout(it.run, 100); };
   inp.oninput = render;
   inp.onkeydown = e => {
     const bs = [...list.children];
-    if (e.key === 'Enter' && items[sel]) go(items[sel]);
-    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(bs.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); bs.forEach((b, i) => b.classList.toggle('sel', i === sel)); bs[sel] && bs[sel].scrollIntoView({ block: 'nearest' }); }
+    if (e.key === 'Enter' && items[sel] && !items[sel].disabled) go(items[sel]);
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const selectable = items.slice(0, 60).map((item, index) => item.disabled ? -1 : index).filter(index => index >= 0);
+      if (!selectable.length) return;
+      const current = selectable.indexOf(sel), direction = e.key === 'ArrowDown' ? 1 : -1;
+      sel = selectable[Math.max(0, Math.min(selectable.length - 1, current < 0 ? 0 : current + direction))];
+      bs.forEach((b, i) => b.classList.toggle('sel', i === sel));
+      bs[sel] && bs[sel].scrollIntoView({ block: 'nearest' });
+    }
   };
   render(); setTimeout(() => inp.focus(), 30);
 }
@@ -1203,6 +1286,7 @@ function showSettings() {
       h('button', { class: 'act', onclick: exportJoined }, 'Açık klasördeki bölümleri tek dosyada birleştir…'));
   });
 }
+$('#setBtn').onclick = showSettings;
 /* ZIP yazma (sıkıştırmasız) ve okuma */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
