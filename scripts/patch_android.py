@@ -1,4 +1,3 @@
-import glob
 import importlib
 import os
 import subprocess
@@ -108,6 +107,7 @@ def apply_icon():
 
   try:
     image = Image.open(icon_path).convert("RGBA")
+    resource_root = "android/app/src/main/res"
     sizes = {
         "mipmap-mdpi": 48,
         "mipmap-hdpi": 72,
@@ -116,11 +116,12 @@ def apply_icon():
         "mipmap-xxxhdpi": 192,
     }
     for folder, pixels in sizes.items():
-      resource_dir = os.path.join("android/app/src/main/res", folder)
+      resource_dir = os.path.join(resource_root, folder)
       if not os.path.isdir(resource_dir):
-        continue
+        os.makedirs(resource_dir, exist_ok=True)
       resized = image.resize((pixels, pixels), Image.Resampling.LANCZOS)
-      for target in glob.glob(os.path.join(resource_dir, "ic_launcher*.png")):
+      for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+        target = os.path.join(resource_dir, name)
         resized.save(target)
 
     values_dir = "android/app/src/main/res/values"
@@ -132,8 +133,36 @@ def apply_icon():
           '    <color name="ic_launcher_background">#2a251f</color>\n'
           "</resources>\n"
       )
+
+    adaptive_dir = os.path.join(resource_root, "mipmap-anydpi-v26")
+    os.makedirs(adaptive_dir, exist_ok=True)
+    adaptive_icon = (
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+        '    <background android:drawable="@color/ic_launcher_background" />\n'
+        '    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n'
+        '</adaptive-icon>\n'
+    )
+    for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+      with open(os.path.join(adaptive_dir, name), "w", encoding="utf-8") as file:
+        file.write(adaptive_icon)
+
+    drawable_dir = os.path.join(resource_root, "drawable")
+    os.makedirs(drawable_dir, exist_ok=True)
+    drawable_background = os.path.join(drawable_dir, "ic_launcher_background.xml")
+    with open(drawable_background, "w", encoding="utf-8") as file:
+      file.write(
+          '<?xml version="1.0" encoding="utf-8"?>\n'
+          '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
+          '    android:width="108dp"\n'
+          '    android:height="108dp"\n'
+          '    android:viewportWidth="108"\n'
+          '    android:viewportHeight="108">\n'
+          '    <path android:fillColor="#2a251f" android:pathData="M0,0h108v108h-108z" />\n'
+          '</vector>\n'
+      )
   except Exception as error:
-    print(f"Simge güncellenemedi; derlemeye devam ediliyor: {error}")
+    print(f"Simge güncellenemedi; varsayılan simge kullanılacak: {error}")
 
 
 if __name__ == "__main__":
