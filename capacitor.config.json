@@ -1,0 +1,10 @@
+{
+  "appId": "com.xashy.panter",
+  "appName": "Panter",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#2a251f",
+    "allowMixedContent": true
+  }
+}
