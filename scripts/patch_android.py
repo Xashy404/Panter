@@ -1,92 +1,139 @@
+import glob
+import importlib
 import os
-import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
 
 def patch_manifest():
   path = "android/app/src/main/AndroidManifest.xml"
   if not os.path.isfile(path):
-    return
-  with open(path, "r", encoding="utf-8") as f:
-    xml = f.read()
+    raise FileNotFoundError(f"Android manifest not found: {path}")
 
-  perms = (
-      '\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />'
-      '\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />'
-      '\n    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />\n'
-  )
-  if "WRITE_EXTERNAL_STORAGE" not in xml:
-    xml = xml.replace("<application", perms + "    <application", 1)
-
-  if 'android:requestLegacyExternalStorage="true"' not in xml:
-    xml = xml.replace(
-        "<application",
-        '<application android:requestLegacyExternalStorage="true"',
-        1,
-    )
-
-  if "android:windowSoftInputMode" in xml:
-    xml = re.sub(
-        r'android:windowSoftInputMode="[^"]*"',
-        'android:windowSoftInputMode="adjustResize"',
-        xml,
-    )
+  ET.register_namespace("android", ANDROID_NS)
+  tree = ET.parse(path)
+  root = tree.getroot()
+  permission_names = {
+      "android.permission.READ_EXTERNAL_STORAGE": {},
+      "android.permission.WRITE_EXTERNAL_STORAGE": {"maxSdkVersion": "32"},
+      "android.permission.MANAGE_EXTERNAL_STORAGE": {},
+  }
+  existing = {
+      element.get(f"{{{ANDROID_NS}}}name"): element
+      for element in root.findall("uses-permission")
+  }
+  insert_at = 0
+  for index, child in enumerate(root):
+    if child.tag != "uses-permission":
+      insert_at = index
+      break
   else:
-    xml = xml.replace(
-        "<activity", '<activity android:windowSoftInputMode="adjustResize"', 1
-    )
+    insert_at = len(root)
 
-  with open(path, "w", encoding="utf-8") as f:
-    f.write(xml)
+  for permission, attributes in permission_names.items():
+    element = existing.get(permission)
+    if element is None:
+      element = ET.Element("uses-permission")
+      element.set(f"{{{ANDROID_NS}}}name", permission)
+      root.insert(insert_at, element)
+      insert_at += 1
+    for attribute in ("maxSdkVersion",):
+      element.attrib.pop(f"{{{ANDROID_NS}}}{attribute}", None)
+    for attribute, value in attributes.items():
+      element.set(f"{{{ANDROID_NS}}}{attribute}", value)
+
+  application = root.find("application")
+  if application is None:
+    raise ValueError("Android manifest has no application element")
+  application.set(f"{{{ANDROID_NS}}}requestLegacyExternalStorage", "true")
+
+  activities = root.findall(".//activity")
+  launch_activity = next(
+      (
+          activity
+          for activity in activities
+          if any(
+              intent_filter.find(
+                  f"action[@{{{ANDROID_NS}}}name='android.intent.action.MAIN']"
+              )
+              is not None
+              and intent_filter.find(
+                  f"category[@{{{ANDROID_NS}}}name='android.intent.category.LAUNCHER']"
+              )
+              is not None
+              for intent_filter in activity.findall("intent-filter")
+          )
+      ),
+      activities[0] if activities else None,
+  )
+  if launch_activity is None:
+    raise ValueError("Android manifest has no activity element")
+  launch_activity.set(f"{{{ANDROID_NS}}}windowSoftInputMode", "adjustResize")
+  tree.write(path, encoding="utf-8", xml_declaration=True)
 
 
 def apply_icon():
-  icon_path = (
-      "icon.png"
-      if os.path.isfile("icon.png")
-      else ("www/icon.png" if os.path.isfile("www/icon.png") else "")
-  )
-  if not icon_path:
-    print("icon.png bulunamadi, varsayilan simgeyle devam ediliyor.")
-    return
-
   try:
+    icon_path = (
+        "icon.png"
+        if os.path.isfile("icon.png")
+        else ("www/icon.png" if os.path.isfile("www/icon.png") else "")
+    )
+    if not icon_path:
+      print("icon.png bulunamadı; varsayılan simge kullanılacak.")
+      return
+
     from PIL import Image
   except ImportError:
-    subprocess.check_call(
-        [sys.executable, "-m", "pip", "install", "-q", "Pillow"]
-    )
-    from PIL import Image
-
-  im = Image.open(icon_path).convert("RGBA")
-  sizes = {
-      "mipmap-mdpi": 48,
-      "mipmap-hdpi": 72,
-      "mipmap-xhdpi": 96,
-      "mipmap-xxhdpi": 144,
-      "mipmap-xxxhdpi": 192,
-  }
-  for folder, px in sizes.items():
-    res_dir = os.path.join("android/app/src/main/res", folder)
-    if os.path.isdir(res_dir):
-      resized = im.resize((px, px), Image.LANCZOS)
-      for name in (
-          "ic_launcher.png",
-          "ic_launcher_round.png",
-          "ic_launcher_foreground.png",
-      ):
-        target = os.path.join(res_dir, name)
-        if os.path.exists(target):
-          resized.save(target)
-
-  bg_path = "android/app/src/main/res/values/ic_launcher_background.xml"
-  if os.path.exists(bg_path):
-    with open(bg_path, "w", encoding="utf-8") as f:
-      f.write(
-          '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color'
-          ' name="ic_launcher_background">#2a251f</color>\n</resources>\n'
+    try:
+      subprocess.check_call(
+          [
+              sys.executable,
+              "-m",
+              "pip",
+              "install",
+              "--user",
+              "--break-system-packages",
+              "-q",
+              "Pillow",
+          ]
       )
+      importlib.invalidate_caches()
+      from PIL import Image
+    except Exception as error:
+      print(f"Simge güncellenemedi; varsayılan simge kullanılacak: {error}")
+      return
+
+  try:
+    image = Image.open(icon_path).convert("RGBA")
+    sizes = {
+        "mipmap-mdpi": 48,
+        "mipmap-hdpi": 72,
+        "mipmap-xhdpi": 96,
+        "mipmap-xxhdpi": 144,
+        "mipmap-xxxhdpi": 192,
+    }
+    for folder, pixels in sizes.items():
+      resource_dir = os.path.join("android/app/src/main/res", folder)
+      if not os.path.isdir(resource_dir):
+        continue
+      resized = image.resize((pixels, pixels), Image.Resampling.LANCZOS)
+      for target in glob.glob(os.path.join(resource_dir, "ic_launcher*.png")):
+        resized.save(target)
+
+    values_dir = "android/app/src/main/res/values"
+    os.makedirs(values_dir, exist_ok=True)
+    background_path = os.path.join(values_dir, "ic_launcher_background.xml")
+    with open(background_path, "w", encoding="utf-8") as file:
+      file.write(
+          '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
+          '    <color name="ic_launcher_background">#2a251f</color>\n'
+          "</resources>\n"
+      )
+  except Exception as error:
+    print(f"Simge güncellenemedi; derlemeye devam ediliyor: {error}")
 
 
 if __name__ == "__main__":
