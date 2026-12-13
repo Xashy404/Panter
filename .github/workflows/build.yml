@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Test storage write fallback
+      - name: Test notes persistence and fallback
         run: npm test
 
       - name: Bundle web app

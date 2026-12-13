@@ -6,7 +6,7 @@
   "scripts": {
     "build": "esbuild src/app.js --bundle --outfile=www/app.js && node -e \"require('node:fs').copyFileSync('icon.png', 'www/icon.png')\"",
     "sync": "npx cap sync android",
-    "test": "node --test test/storage-test.test.mjs"
+    "test": "node --test"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.2",
