@@ -4,7 +4,7 @@
   "description": "Panter - Yazar Çalışma Masası",
   "private": true,
   "scripts": {
-    "build": "esbuild src/app.js --bundle --outfile=www/app.js && node -e \"require('node:fs').copyFileSync('icon.png', 'www/icon.png')\"",
+    "build": "node -e \"if(!require('node:fs').statSync('www/index.html').isFile()) throw new Error('www/index.html is required')\"",
     "sync": "npx cap sync android",
     "test": "node --test"
   },
