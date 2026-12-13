@@ -4,6 +4,7 @@ build/
 .kotlin/
 node_modules/
 www/app.js
+www/icon.png
 
 # Local configuration file (sdk path, etc)
 local.properties

@@ -1,4 +1,4 @@
-import { Directory, Filesystem } from "@capacitor/filesystem";
+import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 import { verifyStorageWrite } from "./storage-test.mjs";
 
 const button = document.querySelector("#storage-test");
@@ -15,13 +15,14 @@ button.addEventListener("click", async () => {
     const verification = await verifyStorageWrite(Filesystem, {
       path,
       contents,
+      encoding: Encoding.UTF8,
       primaryDirectory: Directory.Documents,
       fallbackDirectory: Directory.Data,
     });
 
     result.textContent = verification.usedFallback
-      ? "Documents/Panter erişilemedi; dosya uygulama içi yedek depolamaya yazıldı ve geri okundu."
-      : "Başarılı: Documents/Panter/panter-storage-test.txt yazıldı ve geri okundu.";
+      ? `Başarılı: Uygulama içi Data/Panter/panter-storage-test.txt yazıldı ve UTF-8 olarak geri okundu. Documents/Panter hatası: ${verification.primaryError}`
+      : "Başarılı: Documents/Panter/panter-storage-test.txt UTF-8 olarak yazıldı ve geri okundu.";
   } catch (error) {
     result.textContent = `Başarısız: ${error.message ?? error}`;
   } finally {
